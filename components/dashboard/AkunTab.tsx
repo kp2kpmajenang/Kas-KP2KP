@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ChevronRight, Download, LogOut, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Download, LogOut, ShieldCheck } from 'lucide-react';
 import ProfileAvatar from '@/components/ProfileAvatar';
 
 interface AkunTabProps {
@@ -13,6 +13,7 @@ interface AkunTabProps {
   loggingOut: boolean;
   onOpenInstallGuide: () => void;
   onRequestLogout: () => void;
+  onBackToMenu?: () => void;
 }
 
 export default function AkunTab({
@@ -20,6 +21,7 @@ export default function AkunTab({
   loggingOut,
   onOpenInstallGuide,
   onRequestLogout,
+  onBackToMenu,
 }: AkunTabProps) {
   const [currentYear, setCurrentYear] = useState(2026);
 
@@ -30,6 +32,16 @@ export default function AkunTab({
   return (
     <div className="space-y-4">
       <div className="px-0.5">
+        {onBackToMenu && (
+          <button
+            type="button"
+            onClick={onBackToMenu}
+            className="mb-2 inline-flex items-center gap-1 rounded-full bg-white/60 px-2.5 py-1 text-[11.5px] font-semibold text-[#4E6661] transition-colors hover:bg-white hover:text-[#143632]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Menu</span>
+          </button>
+        )}
         <h1 className="text-[19px] font-bold leading-tight text-[#143632]">
           Akun Saya
         </h1>
