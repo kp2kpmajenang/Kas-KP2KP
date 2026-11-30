@@ -6,6 +6,7 @@
 export const SHEET_MASTER = 'MASTER';
 export const SHEET_SALDO_AWAL = 'SALDO_AWAL';
 export const SHEET_TRANSAKSI = 'TRANSAKSI';
+export const SHEET_JUMAT_BERKAH = 'JUMAT_BERKAH';
 export const SHEET_USER = 'USER';
 export const SHEET_AUDIT_LOG = 'AUDIT_LOG';
 
