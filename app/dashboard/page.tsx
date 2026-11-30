@@ -9,6 +9,7 @@ import Toast, { ToastData } from '@/components/Toast';
 import SilkBackground from '@/components/SilkBackground';
 import BerandaTab from '@/components/dashboard/BerandaTab';
 import TransaksiTab from '@/components/dashboard/TransaksiTab';
+import JumatBerkahTab from '@/components/dashboard/JumatBerkahTab';
 import AnalisisTab, { MonthlyCashData } from '@/components/dashboard/AnalisisTab';
 import KelolaTab from '@/components/dashboard/KelolaTab';
 import AkunTab from '@/components/dashboard/AkunTab';
@@ -20,6 +21,7 @@ import DashboardModals, {
 import { formatTanggalLokal } from '@/lib/utils/date';
 import { TransaksiItem } from '@/lib/finance/transactions';
 import { DashboardKasResult } from '@/lib/finance/dashboard';
+import { JumatBerkahSummary } from '@/lib/finance/jumat-berkah';
 import { AuditLogEntry } from '@/lib/audit/audit-log';
 
 const NAMA_BULAN = [
@@ -68,6 +70,23 @@ export default function DashboardPage() {
   // Annual Analysis State
   const [annualCashData, setAnnualCashData] = useState<MonthlyCashData[]>([]);
   const [annualLoading, setAnnualLoading] = useState(false);
+
+  // Jumat Berkah State (terpisah sepenuhnya dari Kas Utama)
+  const [jbTransactions, setJbTransactions] = useState<TransaksiItem[]>([]);
+  const [jbSummary, setJbSummary] = useState<JumatBerkahSummary | null>(null);
+  const [jbLoading, setJbLoading] = useState(false);
+  const [jbScope, setJbScope] = useState<'periode' | 'semua'>('periode');
+  const [modalJbOpen, setModalJbOpen] = useState(false);
+  const [jbForm, setJbForm] = useState<TxFormState>({
+    tanggal: '',
+    jenis: 'MASUK',
+    uraian: '',
+    nominal: '',
+    keterangan: '',
+  });
+  const [cancelJbTarget, setCancelJbTarget] = useState<TransaksiItem | null>(
+    null
+  );
 
   // Filter State (khusus Tab Mutasi)
   const [searchTx, setSearchTx] = useState('');
@@ -292,6 +311,37 @@ export default function DashboardPage() {
     loadAnnualCashData(selectedYear);
   }, [activeTab, currentUser, selectedYear, loadAnnualCashData]);
 
+  // Load Jumat Berkah Data (hanya saat tab Jumat Berkah aktif)
+  const loadJumatBerkahData = useCallback(
+    async (scope: 'periode' | 'semua', period: string) => {
+      setJbLoading(true);
+      try {
+        const query =
+          scope === 'periode' && period
+            ? `?periode=${encodeURIComponent(period)}`
+            : '';
+        const res = await fetch(`/api/jumat-berkah${query}`, {
+          cache: 'no-store',
+        });
+        const data = await res.json();
+        if (data.success && data.data) {
+          setJbTransactions(data.data.transactions || []);
+          setJbSummary(data.data.summary || null);
+        }
+      } catch (err) {
+        console.error('Error loading Jumat Berkah data:', err);
+      } finally {
+        setJbLoading(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (activeTab !== 'jumat_berkah' || !currentUser) return;
+    loadJumatBerkahData(jbScope, selectedPeriod);
+  }, [activeTab, currentUser, jbScope, selectedPeriod, loadJumatBerkahData]);
+
   // Roles
   const isSuperAdmin = currentUser?.roles?.includes('SUPER ADMIN') || false;
   const isBendahara = currentUser?.roles?.includes('BENDAHARA') || false;
@@ -325,6 +375,89 @@ export default function DashboardPage() {
       keterangan: '',
     });
     setModalTxOpen(true);
+  }
+
+  function handleOpenJbModal(type: 'MASUK' | 'KELUAR') {
+    setJbForm({
+      tanggal: formatTanggalLokal(new Date()),
+      jenis: type,
+      uraian: '',
+      nominal: '',
+      keterangan: '',
+    });
+    setModalJbOpen(true);
+  }
+
+  async function handleSaveJbTransaction(e: React.FormEvent) {
+    e.preventDefault();
+
+    if (!jbForm.uraian.trim() || !jbForm.nominal || Number(jbForm.nominal) <= 0) {
+      showToast('error', 'Lengkapi uraian dan nominal lebih dari 0.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/jumat-berkah', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tanggal: jbForm.tanggal,
+          jenis: jbForm.jenis,
+          uraian: jbForm.uraian.trim(),
+          nominal: Number(jbForm.nominal),
+          keterangan: jbForm.keterangan.trim(),
+        }),
+      });
+
+      const result = await res.json();
+      if (!res.ok || !result.success) {
+        showToast(
+          'error',
+          result.message || 'Gagal menyimpan catatan Jumat Berkah.'
+        );
+        return;
+      }
+
+      showToast('success', 'Catatan Jumat Berkah berhasil disimpan.');
+      setModalJbOpen(false);
+      loadJumatBerkahData(jbScope, selectedPeriod);
+    } catch {
+      showToast('error', 'Terjadi kesalahan sistem.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleConfirmCancelJb() {
+    if (!cancelJbTarget) return;
+    setSubmitting(true);
+
+    try {
+      const res = await fetch(
+        `/api/jumat-berkah/${encodeURIComponent(
+          cancelJbTarget.idTransaksi
+        )}/cancel`,
+        { method: 'POST' }
+      );
+      const result = await res.json();
+
+      if (!res.ok || !result.success) {
+        showToast(
+          'error',
+          result.message || 'Gagal membatalkan catatan Jumat Berkah.'
+        );
+        return;
+      }
+
+      showToast('success', 'Catatan Jumat Berkah berhasil dibatalkan.');
+      setCancelJbTarget(null);
+      loadJumatBerkahData(jbScope, selectedPeriod);
+    } catch {
+      showToast('error', 'Terjadi kesalahan sistem.');
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   async function handleSaveTransaction(e: React.FormEvent) {
@@ -567,6 +700,20 @@ export default function DashboardPage() {
           />
         )}
 
+        {activeTab === 'jumat_berkah' && (
+          <JumatBerkahTab
+            transactions={jbTransactions}
+            summary={jbSummary}
+            loading={jbLoading}
+            selectedPeriodLabel={selectedPeriodLabel}
+            scope={jbScope}
+            onScopeChange={setJbScope}
+            isBendahara={isBendahara}
+            onOpenJbModal={handleOpenJbModal}
+            onCancelJbTransaction={setCancelJbTarget}
+          />
+        )}
+
         {activeTab === 'analisis' && (
           <AnalisisTab
             dashboardData={dashboardData}
@@ -603,7 +750,11 @@ export default function DashboardPage() {
         onChangeTab={setActiveTab}
         isBendahara={isBendahara}
         isSuperAdmin={isSuperAdmin}
-        onQuickAdd={() => handleOpenTxModal('MASUK')}
+        onQuickAdd={() =>
+          activeTab === 'jumat_berkah'
+            ? handleOpenJbModal('MASUK')
+            : handleOpenTxModal('MASUK')
+        }
       />
 
       {/* MODALS & BOTTOM SHEETS VIA PORTAL (z-[300]) */}
@@ -627,6 +778,14 @@ export default function DashboardPage() {
         cancelTarget={cancelTarget}
         onCloseCancelModal={() => setCancelTarget(null)}
         onConfirmCancel={handleConfirmCancelTransaction}
+        modalJbOpen={modalJbOpen}
+        onCloseJbModal={() => setModalJbOpen(false)}
+        jbForm={jbForm}
+        onJbFormChange={setJbForm}
+        onSaveJbTransaction={handleSaveJbTransaction}
+        cancelJbTarget={cancelJbTarget}
+        onCloseCancelJbModal={() => setCancelJbTarget(null)}
+        onConfirmCancelJb={handleConfirmCancelJb}
         logoutModalOpen={logoutModalOpen}
         loggingOut={loggingOut}
         onCloseLogoutModal={() => setLogoutModalOpen(false)}
