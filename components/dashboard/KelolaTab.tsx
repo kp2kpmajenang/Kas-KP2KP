@@ -6,6 +6,7 @@ import ProfileAvatar from '@/components/ProfileAvatar';
 import RoleBadge from '@/components/RoleBadge';
 import Loading from '@/components/Loading';
 import EmptyState from '@/components/EmptyState';
+import { formatTimestamp } from '@/lib/utils/date';
 import { AuditLogEntry } from '@/lib/audit/audit-log';
 
 interface UserRecord {
@@ -218,7 +219,9 @@ export default function KelolaTab({
               {filteredLogs.slice(0, visibleLogs).map((log) => (
                 <div key={log.idLog} className="py-2.5">
                   <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-[#4E6661]">{log.waktu}</span>
+                    <span className="text-[#4E6661]">
+                      {formatTimestamp(log.waktu)}
+                    </span>
                     <span className="rounded-full bg-[#0F766E]/10 px-2 py-0.5 text-[10px] font-bold text-[#0F766E]">
                       {log.aksi}
                     </span>
