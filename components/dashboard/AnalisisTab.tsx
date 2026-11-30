@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import DonutRing from '@/components/DonutRing';
 import Loading from '@/components/Loading';
-import PeriodSelector from '@/components/PeriodSelector';
 import { formatRupiah } from '@/lib/utils/format';
 import { DashboardKasResult } from '@/lib/finance/dashboard';
 
@@ -23,9 +22,7 @@ export interface MonthlyCashData {
 
 interface AnalisisTabProps {
   dashboardData: DashboardKasResult | null;
-  periods: { periode: string; label: string }[];
   selectedPeriod: string;
-  onPeriodChange: (periode: string) => void;
   selectedPeriodLabel: string;
   selectedYear: number;
   annualCashData: MonthlyCashData[];
@@ -48,9 +45,7 @@ function formatCompactRp(value: number): string {
 
 export default function AnalisisTab({
   dashboardData,
-  periods,
   selectedPeriod,
-  onPeriodChange,
   selectedPeriodLabel,
   selectedYear,
   annualCashData,
@@ -102,33 +97,23 @@ export default function AnalisisTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-end justify-between gap-3 px-0.5">
-        <div>
-          {onBackToMenu && (
-            <button
-              type="button"
-              onClick={onBackToMenu}
-              className="mb-2 inline-flex items-center gap-1 rounded-full bg-white/60 px-2.5 py-1 text-[11.5px] font-semibold text-[#4E6661] transition-colors hover:bg-white hover:text-[#143632]"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Menu</span>
-            </button>
-          )}
-          <h1 className="text-[19px] font-bold leading-tight text-[#143632]">
-            Analisis Kas
-          </h1>
-          <p className="mt-0.5 text-[11.5px] text-[#4E6661]">
-            Ringkasan arus kas {selectedPeriodLabel} & tren tahun {selectedYear}
-          </p>
-        </div>
-
-        {periods.length > 0 && (
-          <PeriodSelector
-            periods={periods}
-            selectedPeriod={selectedPeriod}
-            onChange={onPeriodChange}
-          />
+      <div className="px-0.5">
+        {onBackToMenu && (
+          <button
+            type="button"
+            onClick={onBackToMenu}
+            className="mb-2 inline-flex items-center gap-1 rounded-full bg-white/60 px-2.5 py-1 text-[11.5px] font-semibold text-[#4E6661] transition-colors hover:bg-white hover:text-[#143632]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Menu</span>
+          </button>
         )}
+        <h1 className="text-[19px] font-bold leading-tight text-[#143632]">
+          Analisis Kas
+        </h1>
+        <p className="mt-0.5 text-[11.5px] text-[#4E6661]">
+          Ringkasan arus kas {selectedPeriodLabel} & tren tahun {selectedYear}
+        </p>
       </div>
 
       {/* 1. HERO ARUS KAS BERSIH TERPADU (.kas-glass-hero) */}
