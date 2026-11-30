@@ -4,12 +4,16 @@ import { Plus, Search, X } from 'lucide-react';
 import TransactionCard from '@/components/TransactionCard';
 import TransactionTable from '@/components/TransactionTable';
 import EmptyState from '@/components/EmptyState';
+import PeriodSelector from '@/components/PeriodSelector';
 import { formatRupiah } from '@/lib/utils/format';
 import { TransaksiItem } from '@/lib/finance/transactions';
 
 interface TransaksiTabProps {
   transactions: TransaksiItem[];
   dataLoading: boolean;
+  periods: { periode: string; label: string }[];
+  selectedPeriod: string;
+  onPeriodChange: (periode: string) => void;
   selectedPeriodLabel: string;
   searchTx: string;
   onSearchChange: (value: string) => void;
@@ -23,6 +27,9 @@ interface TransaksiTabProps {
 export default function TransaksiTab({
   transactions,
   dataLoading,
+  periods,
+  selectedPeriod,
+  onPeriodChange,
   selectedPeriodLabel,
   searchTx,
   onSearchChange,
@@ -69,16 +76,26 @@ export default function TransaksiTab({
           </p>
         </div>
 
-        {isBendahara && (
-          <button
-            type="button"
-            onClick={() => onOpenTxModal('MASUK')}
-            className="inline-flex items-center gap-1.5 rounded-[14px] bg-[#134E4A] px-3.5 py-2 text-[12px] font-semibold text-white shadow-[0_6px_16px_-4px_rgba(19,78,74,0.34)] transition-all hover:bg-[#0F766E] active:scale-95"
-          >
-            <Plus className="h-4 w-4" />
-            <span>Catat</span>
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {periods.length > 0 && (
+            <PeriodSelector
+              periods={periods}
+              selectedPeriod={selectedPeriod}
+              onChange={onPeriodChange}
+            />
+          )}
+
+          {isBendahara && (
+            <button
+              type="button"
+              onClick={() => onOpenTxModal('MASUK')}
+              className="inline-flex items-center gap-1 rounded-[14px] bg-[#134E4A] px-3 py-1.5 text-[12px] font-semibold text-white shadow-[0_6px_16px_-4px_rgba(19,78,74,0.34)] transition-all hover:bg-[#0F766E] active:scale-95"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>Catat</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Search Bar & Segmented Tabs (.kas-glass-clear) */}
