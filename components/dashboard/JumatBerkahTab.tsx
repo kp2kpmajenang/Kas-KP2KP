@@ -25,7 +25,6 @@ interface JumatBerkahTabProps {
   scope: 'periode' | 'semua';
   onScopeChange: (scope: 'periode' | 'semua') => void;
   isBendahara: boolean;
-  onOpenJbModal: (type: 'MASUK' | 'KELUAR') => void;
   onCancelJbTransaction: (tx: TransaksiItem) => void;
 }
 
@@ -37,7 +36,6 @@ export default function JumatBerkahTab({
   scope,
   onScopeChange,
   isBendahara,
-  onOpenJbModal,
   onCancelJbTransaction,
 }: JumatBerkahTabProps) {
   const [hideBalance, setHideBalance] = useState(false);
@@ -124,29 +122,6 @@ export default function JumatBerkahTab({
             </div>
           </div>
         </div>
-
-        {/* Aksi Cepat Bendahara */}
-        {isBendahara && (
-          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-white/20 pt-3.5">
-            <button
-              type="button"
-              onClick={() => onOpenJbModal('MASUK')}
-              className="flex items-center justify-center gap-1.5 rounded-[14px] border border-white/22 bg-white/14 px-3 py-2 text-[12px] font-semibold text-white transition-all hover:bg-white/22 active:scale-[0.98]"
-            >
-              <ArrowDownLeft className="h-3.5 w-3.5 text-[#B6F7D8]" />
-              <span>Catat Donasi</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onOpenJbModal('KELUAR')}
-              className="flex items-center justify-center gap-1.5 rounded-[14px] border border-white/22 bg-white/14 px-3 py-2 text-[12px] font-semibold text-white transition-all hover:bg-white/22 active:scale-[0.98]"
-            >
-              <ArrowUpRight className="h-3.5 w-3.5 text-[#FFD0D8]" />
-              <span>Catat Penyaluran</span>
-            </button>
-          </div>
-        )}
 
         {/* Catatan pemisahan 1 baris halus */}
         <div className="mt-3 text-[10.5px] text-white/70">

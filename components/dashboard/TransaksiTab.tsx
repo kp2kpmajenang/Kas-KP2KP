@@ -1,42 +1,33 @@
 'use client';
 
-import { Plus, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import TransactionCard from '@/components/TransactionCard';
 import TransactionTable from '@/components/TransactionTable';
 import EmptyState from '@/components/EmptyState';
-import PeriodSelector from '@/components/PeriodSelector';
 import { formatRupiah } from '@/lib/utils/format';
 import { TransaksiItem } from '@/lib/finance/transactions';
 
 interface TransaksiTabProps {
   transactions: TransaksiItem[];
   dataLoading: boolean;
-  periods: { periode: string; label: string }[];
-  selectedPeriod: string;
-  onPeriodChange: (periode: string) => void;
   selectedPeriodLabel: string;
   searchTx: string;
   onSearchChange: (value: string) => void;
   filterJenisTx: 'SEMUA' | 'MASUK' | 'KELUAR';
   onFilterJenisChange: (value: 'SEMUA' | 'MASUK' | 'KELUAR') => void;
   isBendahara: boolean;
-  onOpenTxModal: (type: 'MASUK' | 'KELUAR') => void;
   onCancelTransaction: (tx: TransaksiItem) => void;
 }
 
 export default function TransaksiTab({
   transactions,
   dataLoading,
-  periods,
-  selectedPeriod,
-  onPeriodChange,
   selectedPeriodLabel,
   searchTx,
   onSearchChange,
   filterJenisTx,
   onFilterJenisChange,
   isBendahara,
-  onOpenTxModal,
   onCancelTransaction,
 }: TransaksiTabProps) {
   const filteredTransactions = transactions.filter((tx) => {
@@ -65,37 +56,14 @@ export default function TransaksiTab({
 
   return (
     <div className="space-y-3.5">
-      {/* Header Judul + Tombol Catat */}
-      <div className="flex items-center justify-between gap-3 px-0.5">
-        <div>
-          <h1 className="text-[19px] font-bold leading-tight text-[#143632]">
-            Mutasi Kas
-          </h1>
-          <p className="mt-0.5 text-[11.5px] text-[#4E6661]">
-            Periode {selectedPeriodLabel} · {filteredTransactions.length} data
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {periods.length > 0 && (
-            <PeriodSelector
-              periods={periods}
-              selectedPeriod={selectedPeriod}
-              onChange={onPeriodChange}
-            />
-          )}
-
-          {isBendahara && (
-            <button
-              type="button"
-              onClick={() => onOpenTxModal('MASUK')}
-              className="inline-flex items-center gap-1 rounded-[14px] bg-[#134E4A] px-3 py-1.5 text-[12px] font-semibold text-white shadow-[0_6px_16px_-4px_rgba(19,78,74,0.34)] transition-all hover:bg-[#0F766E] active:scale-95"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>Catat</span>
-            </button>
-          )}
-        </div>
+      {/* Header Judul */}
+      <div className="px-0.5">
+        <h1 className="text-[19px] font-bold leading-tight text-[#143632]">
+          Mutasi Kas
+        </h1>
+        <p className="mt-0.5 text-[11.5px] text-[#4E6661]">
+          Periode {selectedPeriodLabel} · {filteredTransactions.length} data
+        </p>
       </div>
 
       {/* Search Bar & Segmented Tabs (.kas-glass-clear) */}
