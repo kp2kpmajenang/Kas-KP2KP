@@ -692,16 +692,12 @@ export default function DashboardPage() {
           <TransaksiTab
             transactions={transactions}
             dataLoading={dataLoading}
-            periods={periods}
-            selectedPeriod={selectedPeriod}
-            onPeriodChange={setSelectedPeriod}
             selectedPeriodLabel={selectedPeriodLabel}
             searchTx={searchTx}
             onSearchChange={setSearchTx}
             filterJenisTx={filterJenisTx}
             onFilterJenisChange={setFilterJenisTx}
             isBendahara={isBendahara}
-            onOpenTxModal={handleOpenTxModal}
             onCancelTransaction={setCancelTarget}
           />
         )}
@@ -715,7 +711,6 @@ export default function DashboardPage() {
             scope={jbScope}
             onScopeChange={setJbScope}
             isBendahara={isBendahara}
-            onOpenJbModal={handleOpenJbModal}
             onCancelJbTransaction={setCancelJbTarget}
           />
         )}
@@ -736,9 +731,7 @@ export default function DashboardPage() {
         {activeTab === 'analisis' && (
           <AnalisisTab
             dashboardData={dashboardData}
-            periods={periods}
             selectedPeriod={selectedPeriod}
-            onPeriodChange={setSelectedPeriod}
             selectedPeriodLabel={selectedPeriodLabel}
             selectedYear={selectedYear}
             annualCashData={annualCashData}
