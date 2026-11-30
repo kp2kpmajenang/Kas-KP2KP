@@ -25,6 +25,7 @@ interface JumatBerkahTabProps {
   scope: 'periode' | 'semua';
   onScopeChange: (scope: 'periode' | 'semua') => void;
   isBendahara: boolean;
+  onEditJbTransaction: (tx: TransaksiItem) => void;
   onCancelJbTransaction: (tx: TransaksiItem) => void;
 }
 
@@ -36,6 +37,7 @@ export default function JumatBerkahTab({
   scope,
   onScopeChange,
   isBendahara,
+  onEditJbTransaction,
   onCancelJbTransaction,
 }: JumatBerkahTabProps) {
   const [hideBalance, setHideBalance] = useState(false);
@@ -254,6 +256,7 @@ export default function JumatBerkahTab({
                   key={tx.idTransaksi}
                   transaction={tx}
                   isBendahara={isBendahara}
+                  onEdit={onEditJbTransaction}
                   onCancel={onCancelJbTransaction}
                 />
               ))}
@@ -263,6 +266,7 @@ export default function JumatBerkahTab({
               <TransactionTable
                 transactions={filtered}
                 isBendahara={isBendahara}
+                onEdit={onEditJbTransaction}
                 onCancel={onCancelJbTransaction}
               />
             </div>

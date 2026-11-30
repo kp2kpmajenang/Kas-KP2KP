@@ -11,6 +11,7 @@ import {
 import Modal from '@/components/Modal';
 import RupiahInput from '@/components/RupiahInput';
 import { formatRupiah } from '@/lib/utils/format';
+import { formatTanggal } from '@/lib/utils/date';
 import { TransaksiItem } from '@/lib/finance/transactions';
 
 export interface TxFormState {
@@ -64,8 +65,9 @@ interface DashboardModalsProps {
   onCloseCancelModal: () => void;
   onConfirmCancel: () => void;
 
-  // Modal Catat Jumat Berkah (Terpisah dari Kas Utama)
+  // Modal Catat / Edit Jumat Berkah (Terpisah dari Kas Utama)
   modalJbOpen: boolean;
+  editingJbId: string | null;
   onCloseJbModal: () => void;
   jbForm: TxFormState;
   onJbFormChange: (next: TxFormState) => void;
@@ -114,6 +116,7 @@ export default function DashboardModals({
   onCloseCancelModal,
   onConfirmCancel,
   modalJbOpen,
+  editingJbId,
   onCloseJbModal,
   jbForm,
   onJbFormChange,
@@ -489,7 +492,7 @@ export default function DashboardModals({
                 {cancelTarget.uraian}
               </div>
               <div className="flex items-center justify-between text-[11.5px] text-[#4E6661]">
-                <span>{cancelTarget.tanggal}</span>
+                <span>{formatTanggal(cancelTarget.tanggal)}</span>
                 <span className="kas-num font-semibold text-[#143632]">
                   {formatRupiah(cancelTarget.nominal)}
                 </span>
@@ -505,8 +508,12 @@ export default function DashboardModals({
       <Modal
         isOpen={modalJbOpen}
         onClose={onCloseJbModal}
-        title="Catat Jumat Berkah"
-        subtitle="Tercatat terpisah di buku Jumat Berkah (tidak masuk Kas Utama)"
+        title={editingJbId ? 'Edit Jumat Berkah' : 'Catat Jumat Berkah'}
+        subtitle={
+          editingJbId
+            ? `Perbarui catatan ${editingJbId}`
+            : 'Tercatat terpisah di buku Jumat Berkah (tidak masuk Kas Utama)'
+        }
         footer={
           <>
             <button
@@ -522,7 +529,11 @@ export default function DashboardModals({
               disabled={submitting}
               className="rounded-[14px] bg-[#9A7B1C] px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-[0_6px_16px_-4px_rgba(154,123,28,0.38)] transition-all hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
             >
-              {submitting ? 'Menyimpan...' : 'Simpan Jumat Berkah'}
+              {submitting
+                ? 'Menyimpan...'
+                : editingJbId
+                ? 'Simpan Perubahan'
+                : 'Simpan Jumat Berkah'}
             </button>
           </>
         }
@@ -680,7 +691,7 @@ export default function DashboardModals({
                 {cancelJbTarget.uraian}
               </div>
               <div className="flex items-center justify-between text-[11.5px] text-[#4E6661]">
-                <span>{cancelJbTarget.tanggal}</span>
+                <span>{formatTanggal(cancelJbTarget.tanggal)}</span>
                 <span className="kas-num font-semibold text-[#143632]">
                   {formatRupiah(cancelJbTarget.nominal)}
                 </span>
