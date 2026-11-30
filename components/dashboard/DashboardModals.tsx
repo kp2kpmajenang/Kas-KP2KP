@@ -64,6 +64,18 @@ interface DashboardModalsProps {
   onCloseCancelModal: () => void;
   onConfirmCancel: () => void;
 
+  // Modal Catat Jumat Berkah (Terpisah dari Kas Utama)
+  modalJbOpen: boolean;
+  onCloseJbModal: () => void;
+  jbForm: TxFormState;
+  onJbFormChange: (next: TxFormState) => void;
+  onSaveJbTransaction: (e: React.FormEvent) => void;
+
+  // Modal Konfirmasi Batal Jumat Berkah
+  cancelJbTarget: TransaksiItem | null;
+  onCloseCancelJbModal: () => void;
+  onConfirmCancelJb: () => void;
+
   // Modal Konfirmasi Logout
   logoutModalOpen: boolean;
   loggingOut: boolean;
@@ -101,6 +113,14 @@ export default function DashboardModals({
   cancelTarget,
   onCloseCancelModal,
   onConfirmCancel,
+  modalJbOpen,
+  onCloseJbModal,
+  jbForm,
+  onJbFormChange,
+  onSaveJbTransaction,
+  cancelJbTarget,
+  onCloseCancelJbModal,
+  onConfirmCancelJb,
   logoutModalOpen,
   loggingOut,
   onCloseLogoutModal,
@@ -472,6 +492,197 @@ export default function DashboardModals({
                 <span>{cancelTarget.tanggal}</span>
                 <span className="kas-num font-semibold text-[#143632]">
                   {formatRupiah(cancelTarget.nominal)}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* ======================================================
+          4B. MODAL CATAT JUMAT BERKAH (TERPISAH DARI KAS UTAMA)
+      ====================================================== */}
+      <Modal
+        isOpen={modalJbOpen}
+        onClose={onCloseJbModal}
+        title="Catat Jumat Berkah"
+        subtitle="Tercatat terpisah di buku Jumat Berkah (tidak masuk Kas Utama)"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={onCloseJbModal}
+              className="rounded-[14px] px-4 py-2.5 text-[12.5px] font-semibold text-[#4E6661] transition-colors hover:bg-[#143632]/6 hover:text-[#143632]"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              form="formJumatBerkah"
+              disabled={submitting}
+              className="rounded-[14px] bg-[#9A7B1C] px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-[0_6px_16px_-4px_rgba(154,123,28,0.38)] transition-all hover:brightness-105 active:scale-[0.98] disabled:opacity-60"
+            >
+              {submitting ? 'Menyimpan...' : 'Simpan Jumat Berkah'}
+            </button>
+          </>
+        }
+      >
+        <form
+          id="formJumatBerkah"
+          onSubmit={onSaveJbTransaction}
+          className="space-y-4"
+        >
+          <div>
+            <label className={labelBaseClass}>Jenis Pencatatan</label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  onJbFormChange({ ...jbForm, jenis: 'MASUK' })
+                }
+                className={`flex items-center justify-center gap-2 rounded-[15px] border py-2.5 text-[12.5px] font-semibold transition-all ${
+                  jbForm.jenis === 'MASUK'
+                    ? 'border-[#0F766E] bg-[#0F766E] text-white shadow-sm'
+                    : 'border-[#143632]/12 bg-white/65 text-[#4E6661] hover:bg-white'
+                }`}
+              >
+                <ArrowDownLeft className="h-4 w-4" />
+                <span>Donasi Masuk</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onJbFormChange({ ...jbForm, jenis: 'KELUAR' })
+                }
+                className={`flex items-center justify-center gap-2 rounded-[15px] border py-2.5 text-[12.5px] font-semibold transition-all ${
+                  jbForm.jenis === 'KELUAR'
+                    ? 'border-[#9F3542] bg-[#9F3542] text-white shadow-sm'
+                    : 'border-[#143632]/12 bg-white/65 text-[#4E6661] hover:bg-white'
+                }`}
+              >
+                <ArrowUpRight className="h-4 w-4" />
+                <span>Penyaluran</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="jb-nominal" className={labelBaseClass}>
+              Nominal
+            </label>
+            <RupiahInput
+              id="jb-nominal"
+              value={jbForm.nominal}
+              onChange={(raw) =>
+                onJbFormChange({ ...jbForm, nominal: raw })
+              }
+              placeholder="0"
+              required
+            />
+          </div>
+
+          <div>
+            <label htmlFor="jb-uraian" className={labelBaseClass}>
+              Uraian Kegiatan / Donasi
+            </label>
+            <input
+              id="jb-uraian"
+              type="text"
+              placeholder={
+                jbForm.jenis === 'MASUK'
+                  ? 'Contoh: Infak Jumat Berkah Pegawai'
+                  : 'Contoh: Pembelian Nasi Kotak Jumat Berkah'
+              }
+              value={jbForm.uraian}
+              onChange={(e) =>
+                onJbFormChange({ ...jbForm, uraian: e.target.value })
+              }
+              required
+              className={inputBaseClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="jb-tanggal" className={labelBaseClass}>
+              Tanggal
+            </label>
+            <input
+              id="jb-tanggal"
+              type="date"
+              value={jbForm.tanggal}
+              onChange={(e) =>
+                onJbFormChange({ ...jbForm, tanggal: e.target.value })
+              }
+              required
+              className={inputBaseClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="jb-keterangan" className={labelBaseClass}>
+              Keterangan{' '}
+              <span className="font-normal text-[#4E6661]">(opsional)</span>
+            </label>
+            <textarea
+              id="jb-keterangan"
+              placeholder="Catatan penerima, jumlah paket, atau donatur..."
+              value={jbForm.keterangan}
+              onChange={(e) =>
+                onJbFormChange({ ...jbForm, keterangan: e.target.value })
+              }
+              className="h-20 w-full resize-none rounded-[15px] border border-[#143632]/12 bg-white/75 p-3.5 text-[13px] text-[#143632] outline-none transition-all placeholder:text-[#4E6661]/55 focus:border-[#0F766E] focus:bg-white focus:ring-3 focus:ring-[#0F766E]/12"
+            />
+          </div>
+        </form>
+      </Modal>
+
+      {/* ======================================================
+          4C. MODAL KONFIRMASI BATAL JUMAT BERKAH
+      ====================================================== */}
+      <Modal
+        isOpen={Boolean(cancelJbTarget)}
+        onClose={onCloseCancelJbModal}
+        title="Batalkan Catatan Jumat Berkah?"
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={onCloseCancelJbModal}
+              disabled={submitting}
+              className="rounded-[14px] px-4 py-2.5 text-[12.5px] font-semibold text-[#4E6661] transition-colors hover:bg-[#143632]/6"
+            >
+              Tidak
+            </button>
+            <button
+              type="button"
+              onClick={onConfirmCancelJb}
+              disabled={submitting}
+              className="rounded-[14px] bg-[#9F3542] px-5 py-2.5 text-[12.5px] font-semibold text-white shadow-sm transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
+            >
+              {submitting ? 'Memproses...' : 'Ya, Batalkan'}
+            </button>
+          </>
+        }
+      >
+        {cancelJbTarget && (
+          <div className="space-y-3">
+            <div className="flex items-start gap-3 rounded-[16px] bg-[#9F3542]/8 p-3.5 text-[#9F3542]">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+              <div className="text-[12.5px] leading-relaxed">
+                Catatan Jumat Berkah ini akan ditandai <strong>BATAL</strong>{' '}
+                dan tidak dihitung dalam saldo Jumat Berkah.
+              </div>
+            </div>
+
+            <div className="kas-glass-clear rounded-[16px] p-3.5 text-[12.5px] space-y-1">
+              <div className="font-semibold text-[#143632]">
+                {cancelJbTarget.uraian}
+              </div>
+              <div className="flex items-center justify-between text-[11.5px] text-[#4E6661]">
+                <span>{cancelJbTarget.tanggal}</span>
+                <span className="kas-num font-semibold text-[#143632]">
+                  {formatRupiah(cancelJbTarget.nominal)}
                 </span>
               </div>
             </div>
