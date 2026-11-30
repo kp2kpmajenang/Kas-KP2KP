@@ -16,6 +16,7 @@ interface HeaderProps {
   selectedPeriod: string;
   onPeriodChange: (periode: string) => void;
   greeting?: string;
+  showPeriodSelector?: boolean;
 }
 
 export default function Header({
@@ -25,6 +26,7 @@ export default function Header({
   selectedPeriod,
   onPeriodChange,
   greeting = 'Selamat Datang,',
+  showPeriodSelector = true,
 }: HeaderProps) {
   return (
     <header className="kas-safe-top sticky top-0 z-40 px-3.5 pt-2.5 sm:px-5">
@@ -48,7 +50,7 @@ export default function Header({
         </div>
 
         {/* PERIODE */}
-        {periods.length > 0 && (
+        {showPeriodSelector && periods.length > 0 && (
           <PeriodSelector
             periods={periods}
             selectedPeriod={selectedPeriod}
