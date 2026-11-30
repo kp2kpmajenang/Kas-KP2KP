@@ -10,6 +10,7 @@ import SilkBackground from '@/components/SilkBackground';
 import BerandaTab from '@/components/dashboard/BerandaTab';
 import TransaksiTab from '@/components/dashboard/TransaksiTab';
 import JumatBerkahTab from '@/components/dashboard/JumatBerkahTab';
+import MenuTab from '@/components/dashboard/MenuTab';
 import AnalisisTab, { MonthlyCashData } from '@/components/dashboard/AnalisisTab';
 import KelolaTab from '@/components/dashboard/KelolaTab';
 import AkunTab from '@/components/dashboard/AkunTab';
@@ -656,6 +657,12 @@ export default function DashboardPage() {
     selectedPeriod ||
     'Bulan Aktif';
 
+  const showPeriodSelector =
+    activeTab === 'beranda' ||
+    activeTab === 'transaksi' ||
+    activeTab === 'analisis' ||
+    (activeTab === 'jumat_berkah' && jbScope === 'periode');
+
   return (
     <div className="kas-silk-canvas relative flex min-h-screen flex-col overflow-x-clip">
       <SilkBackground />
@@ -667,6 +674,7 @@ export default function DashboardPage() {
         periods={periods}
         selectedPeriod={selectedPeriod}
         onPeriodChange={setSelectedPeriod}
+        showPeriodSelector={showPeriodSelector}
       />
 
       {/* MAIN CONTENT (z-10) */}
@@ -714,6 +722,19 @@ export default function DashboardPage() {
           />
         )}
 
+        {activeTab === 'menu' && (
+          <MenuTab
+            currentUser={currentUser}
+            isBendahara={isBendahara}
+            isSuperAdmin={isSuperAdmin}
+            loggingOut={loggingOut}
+            onChangeTab={setActiveTab}
+            onOpenSaldoModal={handleOpenSaldoModal}
+            onOpenInstallGuide={() => setInstallModalOpen(true)}
+            onRequestLogout={() => setLogoutModalOpen(true)}
+          />
+        )}
+
         {activeTab === 'analisis' && (
           <AnalisisTab
             dashboardData={dashboardData}
@@ -722,6 +743,7 @@ export default function DashboardPage() {
             selectedYear={selectedYear}
             annualCashData={annualCashData}
             annualLoading={annualLoading}
+            onBackToMenu={() => setActiveTab('menu')}
           />
         )}
 
@@ -731,6 +753,7 @@ export default function DashboardPage() {
             auditLogs={auditLogs}
             adminLoading={adminLoading}
             onOpenUserModal={() => setModalUserOpen(true)}
+            onBackToMenu={() => setActiveTab('menu')}
           />
         )}
 
@@ -740,6 +763,7 @@ export default function DashboardPage() {
             loggingOut={loggingOut}
             onOpenInstallGuide={() => setInstallModalOpen(true)}
             onRequestLogout={() => setLogoutModalOpen(true)}
+            onBackToMenu={() => setActiveTab('menu')}
           />
         )}
       </main>
@@ -749,7 +773,6 @@ export default function DashboardPage() {
         activeTab={activeTab}
         onChangeTab={setActiveTab}
         isBendahara={isBendahara}
-        isSuperAdmin={isSuperAdmin}
         onQuickAdd={() =>
           activeTab === 'jumat_berkah'
             ? handleOpenJbModal('MASUK')
