@@ -19,7 +19,7 @@ import DashboardModals, {
   TxFormState,
   UserFormState,
 } from '@/components/dashboard/DashboardModals';
-import { formatTanggalLokal } from '@/lib/utils/date';
+import { formatTanggalInput, formatTanggalLokal } from '@/lib/utils/date';
 import { TransaksiItem } from '@/lib/finance/transactions';
 import { DashboardKasResult } from '@/lib/finance/dashboard';
 import { JumatBerkahSummary } from '@/lib/finance/jumat-berkah';
@@ -78,6 +78,7 @@ export default function DashboardPage() {
   const [jbLoading, setJbLoading] = useState(false);
   const [jbScope, setJbScope] = useState<'periode' | 'semua'>('periode');
   const [modalJbOpen, setModalJbOpen] = useState(false);
+  const [editingJbId, setEditingJbId] = useState<string | null>(null);
   const [jbForm, setJbForm] = useState<TxFormState>({
     tanggal: '',
     jenis: 'MASUK',
@@ -379,12 +380,27 @@ export default function DashboardPage() {
   }
 
   function handleOpenJbModal(type: 'MASUK' | 'KELUAR') {
+    setEditingJbId(null);
     setJbForm({
       tanggal: formatTanggalLokal(new Date()),
       jenis: type,
       uraian: '',
       nominal: '',
       keterangan: '',
+    });
+    setModalJbOpen(true);
+  }
+
+  function handleOpenEditJbModal(tx: TransaksiItem) {
+    setEditingJbId(tx.idTransaksi);
+    setJbForm({
+      tanggal:
+        formatTanggalInput(tx.rawTanggal || tx.tanggal) ||
+        formatTanggalLokal(new Date()),
+      jenis: tx.jenis,
+      uraian: tx.uraian,
+      nominal: String(tx.nominal || ''),
+      keterangan: tx.keterangan || '',
     });
     setModalJbOpen(true);
   }
@@ -399,8 +415,13 @@ export default function DashboardPage() {
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/jumat-berkah', {
-        method: 'POST',
+      const isEdit = Boolean(editingJbId);
+      const url = isEdit
+        ? `/api/jumat-berkah/${encodeURIComponent(editingJbId as string)}`
+        : '/api/jumat-berkah';
+
+      const res = await fetch(url, {
+        method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           tanggal: jbForm.tanggal,
@@ -415,13 +436,22 @@ export default function DashboardPage() {
       if (!res.ok || !result.success) {
         showToast(
           'error',
-          result.message || 'Gagal menyimpan catatan Jumat Berkah.'
+          result.message ||
+            (isEdit
+              ? 'Gagal memperbarui catatan Jumat Berkah.'
+              : 'Gagal menyimpan catatan Jumat Berkah.')
         );
         return;
       }
 
-      showToast('success', 'Catatan Jumat Berkah berhasil disimpan.');
+      showToast(
+        'success',
+        isEdit
+          ? 'Catatan Jumat Berkah berhasil diperbarui.'
+          : 'Catatan Jumat Berkah berhasil disimpan.'
+      );
       setModalJbOpen(false);
+      setEditingJbId(null);
       loadJumatBerkahData(jbScope, selectedPeriod);
     } catch {
       showToast('error', 'Terjadi kesalahan sistem.');
@@ -711,6 +741,7 @@ export default function DashboardPage() {
             scope={jbScope}
             onScopeChange={setJbScope}
             isBendahara={isBendahara}
+            onEditJbTransaction={handleOpenEditJbModal}
             onCancelJbTransaction={setCancelJbTarget}
           />
         )}
@@ -795,7 +826,11 @@ export default function DashboardPage() {
         onCloseCancelModal={() => setCancelTarget(null)}
         onConfirmCancel={handleConfirmCancelTransaction}
         modalJbOpen={modalJbOpen}
-        onCloseJbModal={() => setModalJbOpen(false)}
+        editingJbId={editingJbId}
+        onCloseJbModal={() => {
+          setModalJbOpen(false);
+          setEditingJbId(null);
+        }}
         jbForm={jbForm}
         onJbFormChange={setJbForm}
         onSaveJbTransaction={handleSaveJbTransaction}
