@@ -1,18 +1,21 @@
 'use client';
 
-import { ArrowDownLeft, ArrowUpRight, XCircle } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Pencil, XCircle } from 'lucide-react';
 import { formatRupiah } from '@/lib/utils/format';
+import { formatTanggal } from '@/lib/utils/date';
 import { TransaksiItem } from '@/lib/finance/transactions';
 
 interface TransactionCardProps {
   transaction: TransaksiItem;
   isBendahara: boolean;
+  onEdit?: (tx: TransaksiItem) => void;
   onCancel?: (tx: TransaksiItem) => void;
 }
 
 export default function TransactionCard({
   transaction,
   isBendahara,
+  onEdit,
   onCancel,
 }: TransactionCardProps) {
   const isMasuk = transaction.jenis === 'MASUK';
@@ -57,7 +60,7 @@ export default function TransactionCard({
         </div>
 
         <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#4E6661]">
-          <span>{transaction.tanggal}</span>
+          <span>{formatTanggal(transaction.tanggal)}</span>
           <span className="opacity-40">•</span>
           <span className="truncate font-mono text-[10.5px] opacity-80">
             {transaction.idTransaksi}
@@ -88,16 +91,32 @@ export default function TransactionCard({
           {isMasuk ? '+' : '-'} {formatRupiah(transaction.nominal)}
         </div>
 
-        {isBendahara && !isBatal && onCancel && (
-          <button
-            type="button"
-            onClick={() => onCancel(transaction)}
-            className="mt-1 inline-flex items-center gap-1 rounded-lg bg-[#9F3542]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#9F3542] transition-colors hover:bg-[#9F3542]/18"
-            title="Batalkan transaksi"
-          >
-            <XCircle className="h-3 w-3" />
-            <span>Batal</span>
-          </button>
+        {isBendahara && !isBatal && (onEdit || onCancel) && (
+          <div className="mt-1 flex items-center justify-end gap-1.5">
+            {onEdit && (
+              <button
+                type="button"
+                onClick={() => onEdit(transaction)}
+                className="inline-flex items-center gap-1 rounded-lg bg-[#0F766E]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#0F766E] transition-colors hover:bg-[#0F766E]/18"
+                title="Edit transaksi"
+              >
+                <Pencil className="h-3 w-3" />
+                <span>Edit</span>
+              </button>
+            )}
+
+            {onCancel && (
+              <button
+                type="button"
+                onClick={() => onCancel(transaction)}
+                className="inline-flex items-center gap-1 rounded-lg bg-[#9F3542]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#9F3542] transition-colors hover:bg-[#9F3542]/18"
+                title="Batalkan transaksi"
+              >
+                <XCircle className="h-3 w-3" />
+                <span>Batal</span>
+              </button>
+            )}
+          </div>
         )}
       </div>
     </div>

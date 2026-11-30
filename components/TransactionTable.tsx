@@ -2,17 +2,20 @@
 
 import { TransaksiItem } from '@/lib/finance/transactions';
 import { formatRupiah } from '@/lib/utils/format';
-import { XCircle } from 'lucide-react';
+import { formatTanggal } from '@/lib/utils/date';
+import { Pencil, XCircle } from 'lucide-react';
 
 interface TransactionTableProps {
   transactions: TransaksiItem[];
   isBendahara: boolean;
+  onEdit?: (tx: TransaksiItem) => void;
   onCancel?: (tx: TransaksiItem) => void;
 }
 
 export default function TransactionTable({
   transactions,
   isBendahara,
+  onEdit,
   onCancel,
 }: TransactionTableProps) {
   return (
@@ -42,7 +45,7 @@ export default function TransactionTable({
                 className="transition-colors hover:bg-white/45"
               >
                 <td className="whitespace-nowrap py-3 pr-3 text-[12px] font-medium text-[#4E6661]">
-                  {tx.tanggal}
+                  {formatTanggal(tx.tanggal)}
                 </td>
 
                 <td className="whitespace-nowrap px-3 py-3 font-mono text-[11px] text-[#4E6661]/80">
@@ -94,15 +97,29 @@ export default function TransactionTable({
 
                 {isBendahara && (
                   <td className="whitespace-nowrap py-3 pl-3 text-center">
-                    {!isBatal && onCancel ? (
-                      <button
-                        type="button"
-                        onClick={() => onCancel(tx)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-[#9F3542]/10 px-2.5 py-1 text-[11px] font-semibold text-[#9F3542] transition-colors hover:bg-[#9F3542]/18"
-                      >
-                        <XCircle className="h-3.5 w-3.5" />
-                        <span>Batal</span>
-                      </button>
+                    {!isBatal && (onEdit || onCancel) ? (
+                      <div className="inline-flex items-center justify-center gap-1.5">
+                        {onEdit && (
+                          <button
+                            type="button"
+                            onClick={() => onEdit(tx)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#0F766E]/10 px-2.5 py-1 text-[11px] font-semibold text-[#0F766E] transition-colors hover:bg-[#0F766E]/18"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                            <span>Edit</span>
+                          </button>
+                        )}
+                        {onCancel && (
+                          <button
+                            type="button"
+                            onClick={() => onCancel(tx)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#9F3542]/10 px-2.5 py-1 text-[11px] font-semibold text-[#9F3542] transition-colors hover:bg-[#9F3542]/18"
+                          >
+                            <XCircle className="h-3.5 w-3.5" />
+                            <span>Batal</span>
+                          </button>
+                        )}
+                      </div>
                     ) : (
                       <span className="text-[#4E6661]/40">-</span>
                     )}
