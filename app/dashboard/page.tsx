@@ -657,25 +657,20 @@ export default function DashboardPage() {
     selectedPeriod ||
     'Bulan Aktif';
 
-  const showPeriodSelector =
-    activeTab === 'beranda' ||
-    activeTab === 'transaksi' ||
-    activeTab === 'analisis' ||
-    (activeTab === 'jumat_berkah' && jbScope === 'periode');
-
   return (
-    <div className="kas-silk-canvas relative flex min-h-screen flex-col overflow-x-clip">
+    <div className="kas-silk-canvas kas-safe-top relative flex min-h-screen flex-col overflow-x-clip">
       <SilkBackground />
 
-      {/* HEADER (z-40) */}
-      <Header
-        userName={currentUser?.nama || ''}
-        roles={currentUser?.roles || []}
-        periods={periods}
-        selectedPeriod={selectedPeriod}
-        onPeriodChange={setSelectedPeriod}
-        showPeriodSelector={showPeriodSelector}
-      />
+      {/* HEADER — hanya di Beranda, tanpa card, ikut ter-scroll */}
+      {activeTab === 'beranda' && (
+        <Header
+          userName={currentUser?.nama || ''}
+          roles={currentUser?.roles || []}
+          periods={periods}
+          selectedPeriod={selectedPeriod}
+          onPeriodChange={setSelectedPeriod}
+        />
+      )}
 
       {/* MAIN CONTENT (z-10) */}
       <main className="relative z-10 mx-auto w-full max-w-3xl flex-1 px-4 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] pt-4 sm:px-5">
@@ -697,6 +692,9 @@ export default function DashboardPage() {
           <TransaksiTab
             transactions={transactions}
             dataLoading={dataLoading}
+            periods={periods}
+            selectedPeriod={selectedPeriod}
+            onPeriodChange={setSelectedPeriod}
             selectedPeriodLabel={selectedPeriodLabel}
             searchTx={searchTx}
             onSearchChange={setSearchTx}
@@ -738,7 +736,9 @@ export default function DashboardPage() {
         {activeTab === 'analisis' && (
           <AnalisisTab
             dashboardData={dashboardData}
+            periods={periods}
             selectedPeriod={selectedPeriod}
+            onPeriodChange={setSelectedPeriod}
             selectedPeriodLabel={selectedPeriodLabel}
             selectedYear={selectedYear}
             annualCashData={annualCashData}
