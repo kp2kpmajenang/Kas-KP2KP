@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Plus, Search, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, Plus, Search, ShieldCheck, X } from 'lucide-react';
 import ProfileAvatar from '@/components/ProfileAvatar';
 import RoleBadge from '@/components/RoleBadge';
 import Loading from '@/components/Loading';
@@ -20,6 +20,7 @@ interface KelolaTabProps {
   auditLogs: AuditLogEntry[];
   adminLoading: boolean;
   onOpenUserModal: () => void;
+  onBackToMenu?: () => void;
 }
 
 export default function KelolaTab({
@@ -27,6 +28,7 @@ export default function KelolaTab({
   auditLogs,
   adminLoading,
   onOpenUserModal,
+  onBackToMenu,
 }: KelolaTabProps) {
   const [auditSearch, setAuditSearch] = useState('');
   const [auditFilterAksi, setAuditFilterAksi] = useState('SEMUA');
@@ -57,6 +59,17 @@ export default function KelolaTab({
 
   return (
     <div className="space-y-4">
+      {onBackToMenu && (
+        <button
+          type="button"
+          onClick={onBackToMenu}
+          className="inline-flex items-center gap-1 rounded-full bg-white/60 px-2.5 py-1 text-[11.5px] font-semibold text-[#4E6661] transition-colors hover:bg-white hover:text-[#143632]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Menu</span>
+        </button>
+      )}
+
       <div className="flex items-center justify-between gap-3 px-0.5">
         <div>
           <h1 className="text-[19px] font-bold leading-tight text-[#143632]">
