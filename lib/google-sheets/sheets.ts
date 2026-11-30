@@ -105,3 +105,46 @@ export async function verifyDatabaseSheets(): Promise<{
     missingSheets: missing,
   };
 }
+
+/**
+ * Memastikan sheet tertentu tersedia; jika belum ada, otomatis dibuat beserta baris header.
+ */
+export async function ensureSheetExists(
+  sheetName: string,
+  headers: string[]
+): Promise<void> {
+  const sheets = getGoogleSheetsClient();
+  const spreadsheetId = getSpreadsheetId();
+
+  const metadata = await sheets.spreadsheets.get({
+    spreadsheetId,
+    fields: 'sheets.properties.title',
+  });
+
+  const existingTitles = (metadata.data.sheets || [])
+    .map((s) => s.properties?.title || '')
+    .filter(Boolean);
+
+  if (existingTitles.includes(sheetName)) {
+    return;
+  }
+
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId,
+    requestBody: {
+      requests: [
+        {
+          addSheet: {
+            properties: {
+              title: sheetName,
+            },
+          },
+        },
+      ],
+    },
+  });
+
+  if (headers.length > 0) {
+    await updateSheetRange(`'${sheetName}'!A1`, [headers]);
+  }
+}
