@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import {
+  ArrowLeft,
   BarChart3,
   CalendarDays,
   TrendingDown,
@@ -26,6 +27,7 @@ interface AnalisisTabProps {
   selectedYear: number;
   annualCashData: MonthlyCashData[];
   annualLoading: boolean;
+  onBackToMenu?: () => void;
 }
 
 function formatCompactRp(value: number): string {
@@ -48,6 +50,7 @@ export default function AnalisisTab({
   selectedYear,
   annualCashData,
   annualLoading,
+  onBackToMenu,
 }: AnalisisTabProps) {
   const [selectedMonthPeriode, setSelectedMonthPeriode] = useState<
     string | null
@@ -95,6 +98,16 @@ export default function AnalisisTab({
   return (
     <div className="space-y-4">
       <div className="px-0.5">
+        {onBackToMenu && (
+          <button
+            type="button"
+            onClick={onBackToMenu}
+            className="mb-2 inline-flex items-center gap-1 rounded-full bg-white/60 px-2.5 py-1 text-[11.5px] font-semibold text-[#4E6661] transition-colors hover:bg-white hover:text-[#143632]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Menu</span>
+          </button>
+        )}
         <h1 className="text-[19px] font-bold leading-tight text-[#143632]">
           Analisis Kas
         </h1>
