@@ -315,3 +315,129 @@ export async function batalkanJumatBerkah(
     status: 'BATAL',
   };
 }
+
+/**
+ * Mengubah catatan transaksi Jumat Berkah yang masih AKTIF di sheet JUMAT_BERKAH.
+ */
+export async function editJumatBerkah(
+  idTransaksi: string,
+  data: TambahTransaksiInput,
+  user?: AuthenticatedUser
+): Promise<TransaksiItem> {
+  if (!idTransaksi || !String(idTransaksi).trim()) {
+    throw new Error('ID transaksi Jumat Berkah wajib diisi.');
+  }
+  if (!data || !data.tanggal) {
+    throw new Error('Tanggal transaksi wajib diisi.');
+  }
+
+  const jenis = String(data.jenis || '').trim().toUpperCase();
+  if (jenis !== 'MASUK' && jenis !== 'KELUAR') {
+    throw new Error('Jenis transaksi harus MASUK atau KELUAR.');
+  }
+
+  const uraian = String(data.uraian || '').trim();
+  if (!uraian) {
+    throw new Error('Uraian transaksi wajib diisi.');
+  }
+
+  const nominal = Number(data.nominal);
+  if (isNaN(nominal) || nominal <= 0) {
+    throw new Error('Nominal harus berupa angka lebih dari 0.');
+  }
+
+  const tanggalDate = new Date(data.tanggal);
+  if (isNaN(tanggalDate.getTime())) {
+    throw new Error('Format tanggal transaksi tidak valid.');
+  }
+
+  await ensureSheetExists(SHEET_JUMAT_BERKAH, JUMAT_BERKAH_HEADERS);
+
+  const targetId = String(idTransaksi).trim();
+  const rows = await getSheetRows(SHEET_JUMAT_BERKAH, 'A2:J');
+
+  let targetRowIndex = -1;
+  let statusSekarang = '';
+  let createdAtLama: any = '';
+  let uraianLama = '';
+  let nominalLama = 0;
+
+  for (let i = 0; i < rows.length; i++) {
+    const rowId = String(rows[i][COL_TRANSAKSI.ID - 1] || '').trim();
+    if (rowId === targetId) {
+      targetRowIndex = i + 2;
+      statusSekarang = String(rows[i][COL_TRANSAKSI.STATUS - 1] || '')
+        .trim()
+        .toUpperCase();
+      createdAtLama = rows[i][COL_TRANSAKSI.CREATED_AT - 1] || '';
+      uraianLama = String(rows[i][COL_TRANSAKSI.URAIAN - 1] || '').trim();
+      nominalLama = Number(rows[i][COL_TRANSAKSI.NOMINAL - 1]) || 0;
+      break;
+    }
+  }
+
+  if (targetRowIndex === -1) {
+    throw new Error(
+      `Transaksi Jumat Berkah dengan ID "${targetId}" tidak ditemukan.`
+    );
+  }
+
+  if (statusSekarang !== 'AKTIF') {
+    throw new Error(
+      `Transaksi Jumat Berkah dengan ID "${targetId}" tidak dapat diedit karena berstatus ${statusSekarang}.`
+    );
+  }
+
+  const parts = new Intl.DateTimeFormat('id-ID', {
+    timeZone: APP_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(tanggalDate);
+  const y = parts.find((p) => p.type === 'year')?.value || '';
+  const m = parts.find((p) => p.type === 'month')?.value || '';
+  const periode = `${y}-${m}`;
+
+  const keterangan = data.keterangan ? String(data.keterangan).trim() : '';
+  const tanggalFormatStr = formatTanggal(tanggalDate);
+  const sekarangStr = formatTimestamp(new Date());
+
+  // Update kolom B..I (TANGGAL, JENIS, URAIAN, NOMINAL, KETERANGAN, PERIODE, CREATED_AT, UPDATED_AT)
+  await updateSheetRange(
+    `'${SHEET_JUMAT_BERKAH}'!B${targetRowIndex}:I${targetRowIndex}`,
+    [
+      [
+        tanggalFormatStr,
+        jenis,
+        uraian,
+        nominal,
+        keterangan,
+        periode,
+        createdAtLama || sekarangStr,
+        sekarangStr,
+      ],
+    ]
+  );
+
+  await catatAuditLog(
+    'EDIT_JUMAT_BERKAH',
+    targetId,
+    `Jumat Berkah diperbarui: "${uraianLama}" (Rp${nominalLama}) -> ${jenis} "${uraian}" (Rp${nominal}). Periode: ${periode}`,
+    '',
+    user
+  );
+
+  return {
+    idTransaksi: targetId,
+    tanggal: tanggalFormatStr,
+    rawTanggal: data.tanggal,
+    jenis: jenis as 'MASUK' | 'KELUAR',
+    uraian,
+    nominal,
+    keterangan,
+    periode,
+    createdAt: formatTimestamp(createdAtLama),
+    updatedAt: sekarangStr,
+    status: 'AKTIF',
+    rowIndex: targetRowIndex,
+  };
+}
